@@ -1,0 +1,53 @@
+import { test, expect } from "@playwright/test";
+import { button, login, shot } from "./helpers";
+test("responsive layouts", async ({ page: p }) => {
+  const errors: string[] = [];
+  p.on("pageerror", (e) => errors.push(e.message));
+  p.on("console", (msg) => {
+    if (msg.type() === "error") errors.push(msg.text().slice(0, 250));
+  });
+  await p.goto("/login");
+  await shot(p, "login");
+  await login(p);
+  for (const [width, height] of [
+    [1440, 900],
+    [1280, 800],
+    [1024, 768],
+    [1920, 1080],
+    [768, 1024],
+    [375, 812],
+    [390, 844],
+  ]) {
+    await p.setViewportSize({ width, height });
+    await shot(p, "dashboard-" + width);
+    expect(
+      await p.evaluate(() => document.documentElement.scrollWidth),
+    ).toBeLessThanOrEqual(width);
+  }
+  await button(p, "Open menu").click();
+  await button(p, "Patients").click();
+  await button(p, "Register patient").click();
+  await shot(p, "registration-mobile");
+  await p.locator("dialog button.primary").click();
+  await expect(p.locator("dialog input:invalid").first()).toBeVisible();
+  expect(errors).toEqual([]);
+});
+test("150% display scaling and role navigation", async ({ browser }) => {
+  const p = await browser.newPage({
+    viewport: { width: 1280, height: 720 },
+    deviceScaleFactor: 1.5,
+  });
+  await login(p, "Reception");
+  await button(p, "Doctors").click();
+  await expect(button(p, "Add doctor")).toHaveCount(0);
+  await button(p, "Wards & beds").click();
+  await expect(button(p, "Add bed")).toHaveCount(0);
+  await button(p, "Sign out").click();
+  await expect(p).toHaveURL(/login/);
+  await login(p, "Doctor");
+  await expect(button(p, "Billing")).toHaveCount(0);
+  await button(p, "Appointments").click();
+  await expect(p.locator("tbody")).toContainText("Dr. Neha Patel");
+  await expect(p.locator("tbody")).not.toContainText("Dr. Vikram Rao");
+  await p.close();
+});
