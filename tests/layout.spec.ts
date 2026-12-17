@@ -23,6 +23,16 @@ test("responsive layouts", async ({ page: p }) => {
     expect(
       await p.evaluate(() => document.documentElement.scrollWidth),
     ).toBeLessThanOrEqual(width);
+    if (width < 620) {
+      const overlap = await p.locator(".records tr").evaluateAll((rows) =>
+        rows.some((row) => {
+          const status = row.querySelector(".status")?.getBoundingClientRect();
+          const action = row.querySelector("button")?.getBoundingClientRect();
+          return status && action && status.right > action.left;
+        }),
+      );
+      expect(overlap).toBe(false);
+    }
   }
   await button(p, "Open menu").click();
   await button(p, "Patients").click();

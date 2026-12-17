@@ -1096,6 +1096,7 @@ output {
     grid-area: 1/1;
   }
   .records tr td:last-child {
+    grid-column: auto;
     position: absolute;
     right: 0;
     top: 8px;
