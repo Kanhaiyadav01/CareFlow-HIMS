@@ -1,0 +1,271 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum Role {
+  ADMIN
+  RECEPTION
+  DOCTOR
+}
+
+enum Visit {
+  BOOKED
+  CONFIRMED
+  CHECKED_IN
+  COMPLETED
+  CANCELLED
+}
+
+enum BedState {
+  AVAILABLE
+  OCCUPIED
+  CLEANING
+  MAINTENANCE
+}
+
+enum Stay {
+  ACTIVE
+  DISCHARGED
+}
+
+enum Charge {
+  CONSULTATION
+  ROOM_BED
+  PROCEDURE
+  LAB
+  PHARMACY
+  OTHER
+}
+
+enum Method {
+  CASH
+  CARD
+  UPI
+  BANK_TRANSFER
+}
+
+enum Settlement {
+  UNPAID
+  PARTIALLY_PAID
+  PAID
+}
+
+model User {
+  id           String      @id @default(cuid())
+  name         String
+  email        String      @unique
+  passwordHash String
+  role         Role
+  active       Boolean     @default(true)
+  doctor       Doctor?
+  payments     Payment[]
+  discharges   Discharge[]
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+}
+
+model Patient {
+  id                    String         @id @default(cuid())
+  uhid                  String         @unique @default(dbgenerated("careflow_uhid()"))
+  fullName              String
+  dateOfBirth           DateTime       @db.Date
+  gender                String
+  phone                 String
+  address               String
+  emergencyContactName  String
+  emergencyContactPhone String
+  appointments          Appointment[]
+  consultations         Consultation[]
+  admissions            Admission[]
+  bills                 Bill[]
+  createdAt             DateTime       @default(now())
+  updatedAt             DateTime       @updatedAt
+
+  @@index([phone])
+  @@index([fullName])
+}
+
+model Department {
+  id           String        @id @default(cuid())
+  name         String        @unique
+  description  String
+  doctors      Doctor[]
+  appointments Appointment[]
+  admissions   Admission[]
+}
+
+model Doctor {
+  id              String         @id @default(cuid())
+  userId          String?        @unique
+  user            User?          @relation(fields: [userId], references: [id])
+  name            String
+  departmentId    String
+  department      Department     @relation(fields: [departmentId], references: [id])
+  speciality      String
+  availability    String
+  consultationFee Int
+  active          Boolean        @default(true)
+  appointments    Appointment[]
+  consultations   Consultation[]
+  admissions      Admission[]
+
+  @@index([departmentId])
+}
+
+model Appointment {
+  id           String        @id @default(cuid())
+  patientId    String
+  patient      Patient       @relation(fields: [patientId], references: [id])
+  doctorId     String
+  doctor       Doctor        @relation(fields: [doctorId], references: [id])
+  departmentId String
+  department   Department    @relation(fields: [departmentId], references: [id])
+  scheduledAt  DateTime      @db.Timestamptz
+  reason       String
+  status       Visit         @default(BOOKED)
+  consultation Consultation?
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+
+  @@index([scheduledAt, status])
+  @@index([patientId])
+}
+
+model Consultation {
+  id            String      @id @default(cuid())
+  appointmentId String      @unique
+  appointment   Appointment @relation(fields: [appointmentId], references: [id])
+  patientId     String
+  patient       Patient     @relation(fields: [patientId], references: [id])
+  doctorId      String
+  doctor        Doctor      @relation(fields: [doctorId], references: [id])
+  symptoms      String
+  diagnosis     String
+  notes         String
+  advice        String
+  prescription  Json
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+
+  @@index([patientId])
+}
+
+model Ward {
+  id          String @id @default(cuid())
+  name        String @unique
+  type        String
+  description String
+  rooms       Room[]
+}
+
+model Room {
+  id         String @id @default(cuid())
+  wardId     String
+  ward       Ward   @relation(fields: [wardId], references: [id])
+  roomNumber String
+  type       String
+  beds       Bed[]
+
+  @@unique([wardId, roomNumber])
+}
+
+model Bed {
+  id         String      @id @default(cuid())
+  roomId     String
+  room       Room        @relation(fields: [roomId], references: [id])
+  bedNumber  String
+  dailyRate  Int
+  status     BedState    @default(AVAILABLE)
+  admissions Admission[]
+
+  @@unique([roomId, bedNumber])
+}
+
+model Admission {
+  id           String     @id @default(cuid())
+  patientId    String
+  patient      Patient    @relation(fields: [patientId], references: [id])
+  doctorId     String
+  doctor       Doctor     @relation(fields: [doctorId], references: [id])
+  departmentId String
+  department   Department @relation(fields: [departmentId], references: [id])
+  bedId        String
+  bed          Bed        @relation(fields: [bedId], references: [id])
+  admissionAt  DateTime   @db.Timestamptz
+  reason       String
+  status       Stay       @default(ACTIVE)
+  dischargedAt DateTime?  @db.Timestamptz
+  bills        Bill[]
+  discharge    Discharge?
+
+  @@index([patientId])
+}
+
+model Bill {
+  id            String     @id @default(cuid())
+  billNumber    String     @unique @default(dbgenerated("careflow_invoice()"))
+  patientId     String
+  patient       Patient    @relation(fields: [patientId], references: [id])
+  admissionId   String?
+  admission     Admission? @relation(fields: [admissionId], references: [id])
+  subtotal      Int
+  discount      Int
+  tax           Int
+  grandTotal    Int
+  paymentStatus Settlement @default(UNPAID)
+  items         BillItem[]
+  payments      Payment[]
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+
+  @@index([patientId])
+  @@index([admissionId])
+}
+
+model BillItem {
+  id          String @id @default(cuid())
+  billId      String
+  bill        Bill   @relation(fields: [billId], references: [id])
+  category    Charge
+  description String
+  quantity    Int
+  unitPrice   Int
+  total       Int
+
+  @@index([billId])
+}
+
+model Payment {
+  id         String   @id @default(cuid())
+  billId     String
+  bill       Bill     @relation(fields: [billId], references: [id])
+  amount     Int
+  mode       Method
+  requestId  String   @unique
+  reference  String?
+  paidAt     DateTime @default(now())
+  recordedBy String
+  actor      User     @relation(fields: [recordedBy], references: [id])
+
+  @@index([billId])
+}
+
+model Discharge {
+  id          String    @id @default(cuid())
+  admissionId String    @unique
+  admission   Admission @relation(fields: [admissionId], references: [id])
+  dischargeAt DateTime  @db.Timestamptz
+  diagnosis   String
+  summary     String
+  advice      String
+  followUp    String
+  finalStatus String
+  createdBy   String
+  actor       User      @relation(fields: [createdBy], references: [id])
+}

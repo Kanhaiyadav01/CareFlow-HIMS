@@ -1,0 +1,10 @@
+.env*
+.tmp
+*.pdf
+docs
+tests
+.hallmark
+*.log
+test-results
+playwright-report
+.git
