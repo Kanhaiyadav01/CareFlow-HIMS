@@ -1,14 +1,6 @@
 import { useState, type ReactNode } from "react";
-import {
-  Users,
-  CalendarDays,
-  Hospital,
-  IndianRupee,
-  ChevronRight,
-  Search,
-  BedDouble,
-  ReceiptText,
-} from "lucide-react";
+import { ChevronRight, Search, BedDouble, ReceiptText } from "lucide-react";
+import { Activity } from "./Activity";
 import { Stack } from "@lucasmarkes/hairline/react";
 import { day, date, time, money, balance, label } from "@/lib/format";
 import { titles, lookup, useModel, locationOf } from "./model";
@@ -38,9 +30,21 @@ function useRows(key: string, patientId?: string) {
   const doctor = (id: string) => lookup(d.doctors, id);
   const dept = (id: string) => lookup(d.departments, id).name;
   const person = (id: string) => (
-    <section>
-      {patient(id).fullName}
-      <small>{patient(id).uhid}</small>
+    <section className="person">
+      <b
+        aria-hidden="true"
+        className={"initials shade" + (patient(id).fullName.charCodeAt(0) % 4)}
+      >
+        {patient(id)
+          .fullName.split(/\s+/)
+          .slice(0, 2)
+          .map((n) => n[0])
+          .join("")}
+      </b>
+      <section>
+        {patient(id).fullName}
+        <small>{patient(id).uhid}</small>
+      </section>
     </section>
   );
   const find = (id: string) =>
@@ -137,20 +141,18 @@ function useRows(key: string, patientId?: string) {
       break;
     case "consultations":
       heads = ["Patient", "Doctor", "Diagnosis", "Consulted"];
-      rows = d.consultations
-        .filter(filter)
-        .map((c) => ({
-          id: c.id,
-          cells: [
-            person(c.patientId),
-            doctor(c.doctorId).name,
-            c.diagnosis,
-            date(c.createdAt),
-          ],
-          open: () => open("note", c.id),
-          date: c.createdAt,
-          search: find(c.patientId) + " " + doctor(c.doctorId).name,
-        }));
+      rows = d.consultations.filter(filter).map((c) => ({
+        id: c.id,
+        cells: [
+          person(c.patientId),
+          doctor(c.doctorId).name,
+          c.diagnosis,
+          date(c.createdAt),
+        ],
+        open: () => open("note", c.id),
+        date: c.createdAt,
+        search: find(c.patientId) + " " + doctor(c.doctorId).name,
+      }));
       break;
     case "admissions":
     case "current":
@@ -544,40 +546,36 @@ function Panel({
     </section>
   );
 }
+function Outstanding() {
+  const { d, open, go } = useModel();
+  const bills = d.bills.filter((b) => balance(b) > 0).slice(0, 3);
+  return (
+    <section className="panel accounts">
+      <header className="between">
+        <h2>Pending payments</h2>
+        <button className="link" onClick={() => go("billing")}>
+          View all
+        </button>
+      </header>
+      {bills.length === 0 && <small>All invoices are settled.</small>}
+      {bills.map((b) => (
+        <button key={b.id} onClick={() => open("invoice", b.id)}>
+          <section>
+            {lookup(d.patients, b.patientId).fullName}
+            <small>{b.billNumber}</small>
+          </section>
+          <strong>{money(balance(b))}</strong>
+        </button>
+      ))}
+    </section>
+  );
+}
 export function Dashboard() {
-  const { d, go, open, clinical } = useModel();
-  const active = d.admissions.filter((a) => a.status === "ACTIVE").length;
-  const occupied = d.beds.filter((b) => b.status === "OCCUPIED").length;
-  const available = d.beds.filter((b) => b.status === "AVAILABLE").length;
-  const total = d.beds.length;
-  const ratio = total ? occupied / total : 0;
-  const due = d.bills.reduce((s, b) => s + balance(b), 0);
-  const visits = d.appointments.filter(
-    (a) => day(a.scheduledAt) === day() && a.status !== "CANCELLED",
-  ).length;
-  const metrics = [
-    ["Registered patients", d.patients.length, "patients"],
-    ["Today's appointments", visits, "appointments"],
-    ["Active admissions", active, "admissions"],
-    ["Outstanding dues", money(due), "billing"],
-  ] as const;
+  const { open, clinical, go } = useModel();
   return (
     <>
-      <section className="metrics">
-        {metrics.slice(0, clinical ? 2 : 4).map(([name, value, to], i) => {
-          const Icon = [Users, CalendarDays, Hospital, IndianRupee][i];
-          return (
-            <button key={name} onClick={() => go(to)}>
-              <Icon />
-              <section>
-                {name}
-                <strong>{value}</strong>
-              </section>
-            </button>
-          );
-        })}
-      </section>
-      <section className={clinical ? "" : "overview"}>
+      <Activity />
+      <section className="runway">
         <Panel
           name="Today’s schedule"
           view="schedule"
@@ -586,48 +584,6 @@ export function Dashboard() {
         />
         {!clinical && (
           <section className="rail">
-            <section className="panel">
-              <header className="between">
-                <h2>Bed occupancy</h2>
-                <button className="link" onClick={() => go("beds")}>
-                  Manage
-                </button>
-              </header>
-              <section className="occupancy">
-                <figure>
-                  <svg viewBox="0 0 120 120" aria-hidden>
-                    {[total, occupied + available, occupied].map((n, i) => (
-                      <circle
-                        key={i}
-                        cx="60"
-                        cy="60"
-                        r="50"
-                        fill="none"
-                        strokeWidth="13"
-                        pathLength="100"
-                        strokeDasharray={
-                          Math.max(0, (n / (total || 1)) * 100 - 1) + " 100"
-                        }
-                        transform="rotate(-90 60 60)"
-                      />
-                    ))}
-                  </svg>
-                  <figcaption>
-                    {Math.round(ratio * 100)}%<small>Occupied</small>
-                  </figcaption>
-                </figure>
-                <section>
-                  {["Occupied", "Available", "Offline"].map((v, i) => (
-                    <p key={v}>
-                      {v}
-                      <b>
-                        {[occupied, available, total - occupied - available][i]}
-                      </b>
-                    </p>
-                  ))}
-                </section>
-              </section>
-            </section>
             <section className="panel quick">
               <h2>Quick actions</h2>
               <button onClick={() => open("admissions")}>
@@ -640,7 +596,13 @@ export function Dashboard() {
                 Record payment
                 <ChevronRight />
               </button>
+              <button onClick={() => go("reports")}>
+                <Search />
+                Browse reports
+                <ChevronRight />
+              </button>
             </section>
+            <Outstanding />
           </section>
         )}
       </section>
@@ -648,7 +610,6 @@ export function Dashboard() {
       {!clinical && (
         <>
           <Panel name="Current inpatients" view="current" to="admissions" />
-          <Panel name="Pending payments" view="dues" to="billing" />
         </>
       )}
     </>

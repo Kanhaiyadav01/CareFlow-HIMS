@@ -6,6 +6,7 @@ export const shot = async (p: Page, name: string) => {
   await p.screenshot({
     path: "docs/screenshots/" + name + ".png",
     caret: "initial",
+    animations: "disabled",
   });
 };
 export async function login(p: Page, role = "Admin") {

@@ -8,7 +8,19 @@ test("responsive layouts", async ({ page: p }) => {
   });
   await p.goto("/login");
   await shot(p, "login");
+  await p.setViewportSize({ width: 375, height: 812 });
+  await shot(p, "login-mobile");
+  await p.setViewportSize({ width: 1440, height: 900 });
   await login(p);
+  await button(p, "Collapse sidebar").click();
+  await button(p, "Expand sidebar").click();
+  const period = p.getByLabel("Activity period");
+  await period.selectOption("7");
+  await expect(period).toHaveValue("7");
+  await period.selectOption("14");
+  await button(p, "Patients").click();
+  await shot(p, "registry");
+  await button(p, "Overview").click();
   for (const [width, height] of [
     [1440, 900],
     [1280, 800],
@@ -19,6 +31,17 @@ test("responsive layouts", async ({ page: p }) => {
     [390, 844],
   ]) {
     await p.setViewportSize({ width, height });
+    await expect
+      .poll(() =>
+        p
+          .locator(".plot")
+          .evaluate((el) =>
+            Math.abs(
+              el.clientWidth - (el.querySelector("svg")?.clientWidth ?? 0),
+            ),
+          ),
+      )
+      .toBeLessThan(3);
     await shot(p, "dashboard-" + width);
     expect(
       await p.evaluate(() => document.documentElement.scrollWidth),

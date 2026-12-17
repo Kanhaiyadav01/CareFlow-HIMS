@@ -2,6 +2,8 @@
 import { useEffect, useRef, useState } from "react";
 import {
   LayoutDashboard,
+  PanelLeftClose,
+  PanelLeftOpen,
   Users,
   CalendarDays,
   Stethoscope,
@@ -55,6 +57,7 @@ export default function Workspace({
   user: Actor;
   page: string;
 }) {
+  const [compact, setCompact] = useState(false);
   const [d, setData] = useState(initial),
     [view, setView] = useState(page),
     [menu, setMenu] = useState(false),
@@ -205,7 +208,7 @@ export default function Workspace({
     <context.Provider
       value={{ d, user, admin, clinical, open, go, save, busy, close }}
     >
-      <section className="shell">
+      <section className={compact ? "shell compact" : "shell"}>
         {menu && (
           <button
             className="scrim"
@@ -215,32 +218,66 @@ export default function Workspace({
         )}
         <aside className={menu ? "expanded" : ""}>
           <Brand />
-          <nav>
-            {allowed.map((k) => {
-              const Icon = icons[Object.keys(titles).indexOf(k)];
-              return (
-                <button
-                  key={k}
-                  aria-current={view === k ? "page" : undefined}
-                  onClick={() => go(k)}
-                >
-                  <Icon />
-                  {titles[k]}
-                </button>
-              );
-            })}
-          </nav>
+          {[
+            [
+              "Workspace",
+              [
+                "dashboard",
+                "patients",
+                "appointments",
+                "doctors",
+                "consultations",
+              ],
+            ],
+            ["Inpatient care", ["admissions", "beds", "discharges"]],
+            ["Finance & insights", ["billing", "reports"]],
+          ].map(([group, keys]) => {
+            const routes = (keys as string[]).filter((k) =>
+              allowed.includes(k),
+            );
+            return routes.length ? (
+              <nav key={String(group)} aria-label={String(group)}>
+                <small>{group}</small>
+                {routes.map((k) => {
+                  const Icon = icons[Object.keys(titles).indexOf(k)];
+                  return (
+                    <button
+                      key={k}
+                      title={titles[k]}
+                      aria-label={titles[k]}
+                      aria-current={view === k ? "page" : undefined}
+                      onClick={() => go(k)}
+                    >
+                      <Icon />
+                      <span>{titles[k]}</span>
+                    </button>
+                  );
+                })}
+              </nav>
+            ) : null;
+          })}
           <footer>
-            <small>
-              {user.name} • {label(user.role)}
-              <br />
-              Evaluation workspace
-              <br />
-              Fictional data only
-            </small>
-            <button disabled={busy} onClick={() => save("auth/logout", {})}>
+            <section className="identity">
+              <b className="avatar">
+                {user.name
+                  .replace("Dr. ", "")
+                  .split(" ")
+                  .map((n) => n[0])
+                  .join("")}
+              </b>
+              <section>
+                {user.name}
+                <small>{label(user.role)}</small>
+              </section>
+            </section>
+            <button
+              aria-label="Sign out"
+              title="Sign out"
+              disabled={busy}
+              onClick={() => save("auth/logout", {})}
+            >
               <LogOut />
-              Sign out
+              <span>Sign out</span>
             </button>
           </footer>
         </aside>
@@ -252,6 +289,13 @@ export default function Workspace({
               onClick={() => setMenu(true)}
             >
               <Menu />
+            </button>
+            <button
+              className="plain collapseNav"
+              aria-label={compact ? "Expand sidebar" : "Collapse sidebar"}
+              onClick={() => setCompact(!compact)}
+            >
+              {compact ? <PanelLeftOpen /> : <PanelLeftClose />}
             </button>
             <section className="crumb">
               Workspace <ChevronRight />
@@ -304,19 +348,7 @@ export default function Workspace({
             >
               <RefreshCw className={busy ? "spin" : ""} />
             </button>
-            <section className="identity">
-              <b className="avatar">
-                {user.name
-                  .replace("Dr. ", "")
-                  .split(" ")
-                  .map((n) => n[0])
-                  .join("")}
-              </b>
-              <section>
-                {user.name}
-                <small>{label(user.role)}</small>
-              </section>
-            </section>
+            <small className="environment">Fictional data only</small>
           </header>
           <main className="page">
             <header className="heading">
