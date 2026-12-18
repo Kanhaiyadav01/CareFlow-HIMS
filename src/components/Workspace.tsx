@@ -23,6 +23,7 @@ import {
 } from "lucide-react";
 import type { Actor } from "@/lib/auth";
 import type { RecordsData } from "@/services/records";
+import { ThemeToggle } from "./ThemeToggle";
 import { Brand } from "./Brand";
 import {
   context,
@@ -348,6 +349,7 @@ export default function Workspace({
             >
               <RefreshCw className={busy ? "spin" : ""} />
             </button>
+            <ThemeToggle />
             <small className="environment">Fictional data only</small>
           </header>
           <main className="page">

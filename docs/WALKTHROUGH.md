@@ -9,4 +9,6 @@ Allow about four minutes. Use fictional entries only.
 5. **2:30–3:20** — Choose Create bill from that admission. Set the room price to ₹2,000 and add one lab charge of ₹500. Keep discount and tax at zero. Confirm, record ₹1,000, then initiate discharge. The ₹1,500 balance prevents completion. [Invoice](screenshots/invoice.png) · [Blocked discharge](screenshots/blocked.png)
 6. **3:20–4:15** — Open the bill, pay the remaining ₹1,500 and initiate discharge again. Enter a fictional final diagnosis, condition, summary, advice and follow-up. Confirm, then open Wards & beds to verify the same bed is available. Reload Patients, search the UHID and inspect all five history tabs. [Discharge](screenshots/discharge.png)
 
+Use the moon or sun button in the upper right to switch themes. [Dark sign-in](screenshots/login-dark.png) · [Dark overview](screenshots/dashboard-dark.png) · [Dark mobile sign-in](screenshots/login-mobile-dark.png)
+
 Additional views include [tablet](screenshots/dashboard-768.png), [mobile](screenshots/dashboard-390.png) and [mobile registration](screenshots/registration-mobile.png), [mobile login](screenshots/login-mobile.png) and the [patient registry](screenshots/registry.png).

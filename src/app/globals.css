@@ -1,33 +1,72 @@
-/* Hallmark v2 | custom fast app | CareFlow | Inter, teal, patient schedule and bed census */
+/* Hallmark v2 | custom fast app | CareFlow | Inter, sage, patient schedule and bed census */
 /* Critique: keep financial state visible when switching between admission and invoice. */
 @import "tailwindcss" source("../");
-:root {
+/* CareFlow extends Astryx Neutral with the same semantic colors in every module. */
+html[data-theme] {
   --font: "Inter Variable", Arial, sans-serif;
-  --white: #feffff;
-  --bg: #f4f7f8;
-  --ink: #132427;
-  --dim: #586a72;
-  --line: #dfe6ea;
-  --border: #cfd9df;
-  --teal: #007965;
-  --deep: #005e59;
-  --mint: #e0f5ef;
-  --pale: #f0faf7;
-  --blue: #3964bb;
-  --ice: #e9f2ff;
-  --red: #ab303b;
-  --rose: #fff0f0;
-  --amber: #8a510e;
-  --sand: #fff4dc;
-  --overlay: #10273869;
-  --shadow: #163f5014;
-  --nav: #102f32;
-  --nav-text: #d2e4e3;
-  --nav-muted: #98b8b6;
-  --nav-hover: #204548;
-  --accent: #a2f0d8;
-  --tint: #eff3f6;
+  --cream: #e5e8ce;
+  --sage: #789575;
+  --forest: #101a11;
+  --surface: light-dark(#fcfdf7, #222722);
+  --bg: light-dark(var(--cream), #161a16);
+  --ink: light-dark(#1a241a, #f0f3e6);
+  --dim: light-dark(#505d4f, #bcc6b9);
+  --line: light-dark(#d8decc, #394239);
+  --border: light-dark(#b7c2ac, #576454);
+  --primary: light-dark(#345638, #acd0a4);
+  --deep: light-dark(#223e26, var(--cream));
+  --action: light-dark(#263e2b, var(--cream));
+  --action-hover: light-dark(#3d5941, #c4d7b8);
+  --on-action: light-dark(#fcfdf7, var(--forest));
+  --mint: light-dark(#d6e5cf, #324733);
+  --pale: light-dark(#eff4e6, #2d382e);
+  --secondary: light-dark(#58612a, #e1df9d);
+  --secondary-muted: light-dark(#edefd6, #3c402b);
+  --red: light-dark(#8d3028, #ffb6ac);
+  --rose: light-dark(#fae7e2, #492c28);
+  --amber: light-dark(#715117, #eed09a);
+  --sand: light-dark(#f8efcf, #493d26);
+  --overlay: light-dark(#0f201668, #040904b8);
+  --shadow: light-dark(#17291725, #00000045);
+  --nav: light-dark(var(--sage), #1e251f);
+  --nav-text: light-dark(#081108, var(--cream));
+  --nav-muted: light-dark(#0b150b, #b4c1af);
+  --nav-hover: light-dark(#96af8f, #313d32);
+  --accent: light-dark(var(--cream), var(--sage));
+  --available: light-dark(#adc4a4, #587657);
+  --tint: light-dark(#edf0e6, #333b32);
+  --photo-opacity: 1;
   --radius: 10px;
+  --color-background-surface: var(--surface);
+  --color-background-card: var(--surface);
+  --color-background-body: var(--bg);
+  --color-text-primary: var(--ink);
+  --color-text-secondary: var(--dim);
+  --color-accent: var(--action);
+  --color-on-accent: var(--on-action);
+  --font-family-heading: var(--font);
+  --font-family-body: var(--font);
+  scrollbar-color: var(--sage) var(--bg);
+  accent-color: var(--primary);
+}
+::selection {
+  color: var(--on-action);
+  background: var(--action);
+}
+html[data-theme="system"] {
+  color-scheme: light dark;
+}
+html[data-theme="light"] {
+  color-scheme: light;
+}
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --photo-opacity: 0.18;
+}
+@media (prefers-color-scheme: dark) {
+  html[data-theme="system"] {
+    --photo-opacity: 0.18;
+  }
 }
 * {
   box-sizing: border-box;
@@ -51,7 +90,7 @@ textarea {
   border-radius: var(--radius);
   min-height: 40px;
   padding: 8px 12px;
-  background: var(--white);
+  background: var(--surface);
   max-width: 100%;
   min-width: 0;
 }
@@ -84,12 +123,12 @@ button:active {
   background: var(--mint);
 }
 button.primary {
-  background: var(--teal);
-  border-color: var(--teal);
-  color: var(--white);
+  background: var(--action);
+  border-color: var(--action);
+  color: var(--on-action);
 }
 button.primary:hover {
-  background: var(--deep);
+  background: var(--action-hover);
 }
 button.plain,
 button.link {
@@ -100,7 +139,7 @@ button.link {
   color: var(--dim);
 }
 button.link {
-  color: var(--teal);
+  color: var(--primary);
   font-size: 13px;
 }
 button.plain:hover,
@@ -108,7 +147,7 @@ button.link:hover {
   background: var(--mint);
 }
 :focus-visible {
-  outline: 3px solid var(--teal);
+  outline: 3px solid var(--primary);
   outline-offset: 2px;
 }
 input,
@@ -136,7 +175,7 @@ label {
 input:focus,
 select:focus,
 textarea:focus {
-  outline: 2px solid var(--teal);
+  outline: 2px solid var(--primary);
   outline-offset: 0;
 }
 h1,
@@ -195,87 +234,105 @@ svg.lucide {
 }
 .brand svg {
   width: 36px;
-  color: var(--teal);
+  color: var(--primary);
 }
 .brand small {
   font-weight: 600;
-  color: var(--teal);
+  color: var(--primary);
   font-size: 12px;
   letter-spacing: 0;
   align-self: center;
 }
+.themeToggle {
+  flex: none;
+  width: 40px;
+  padding: 0;
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--ink);
+  border-color: transparent;
+}
+.themeToggle:hover {
+  background: var(--mint);
+}
+[data-theme="light"] .toLight,
+[data-theme="dark"] .toDark {
+  display: none;
+}
+@media (prefers-color-scheme: light) {
+  [data-theme="system"] .toLight {
+    display: none;
+  }
+}
+@media (prefers-color-scheme: dark) {
+  [data-theme="system"] .toDark {
+    display: none;
+  }
+}
 .login {
   min-height: 100dvh;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   align-content: center;
-  padding: 32px;
-  background: var(--tint);
+  position: relative;
+  background: var(--bg);
+  isolation: isolate;
+  padding: 72px 16px;
 }
-.access {
-  width: min(100%, 1080px);
-  margin: auto;
-  box-shadow: 0 16px 56px var(--shadow);
-  border-radius: 24px;
+.login > img {
+  object-fit: cover;
+  object-position: 38% center;
+  z-index: -1;
+  opacity: var(--photo-opacity);
 }
-.access > *,
-.login-split-grid {
-  border-radius: 24px;
-  background: var(--white);
+.login > .themeToggle {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  box-shadow: 0 2px 12px var(--shadow);
 }
-.login-split-grid {
-  padding: 20px;
+.login .credentials {
+  padding: var(--spacing-8, 2rem);
+  background: var(--surface);
+  color: var(--ink);
+  border: 0;
+  border-radius: 18px;
+  box-shadow: 0 12px 44px var(--shadow);
   min-width: 0;
+  text-align: center;
 }
-.credentials {
-  display: flex;
-  flex-direction: column;
-  gap: clamp(36px, 6vh, 68px);
-  max-width: 428px;
-  width: 100%;
-  margin: auto;
-  padding: 24px 16px;
+.credentials .brand {
+  justify-content: center;
+  margin-bottom: 20px;
+  font-size: 19px;
+}
+.credentials .brand svg {
+  width: 28px;
 }
 .credentials h1 {
-  font-size: 34px;
+  font-size: 32px;
+  font-weight: 520;
   letter-spacing: -1.2px;
 }
-.credentials p {
-  font-size: 15px;
-  margin-top: 8px;
+.credentials header p {
+  margin: 4px 0 8px;
 }
 .credentials input,
 .credentials button.primary {
-  min-height: 48px;
-}
-.credentials button.primary {
+  min-height: 44px;
   font-size: 15px;
-  justify-content: space-between;
-  padding-inline: 20px;
 }
-.credentials > small {
-  font-size: 13px;
+.credentials .inputIcon input {
+  padding-inline: 12px 44px;
 }
-.login-split-image {
-  position: relative;
-  isolation: isolate;
-  min-height: 100%;
-  border-radius: 16px;
-  overflow: clip;
-  display: flex;
-  align-items: end;
+.credentials input {
+  border-color: var(--sage);
 }
-.login-split-image img {
-  object-fit: cover;
+.credentials input::placeholder {
+  opacity: 1;
 }
-.login-split-image h2 {
-  color: var(--white);
-  position: relative;
-  width: 100%;
-  padding: 96px 36px 36px;
-  letter-spacing: -0.8px;
-  font-size: clamp(26px, 2.3vw, 36px);
-  line-height: 1.15;
-  background: linear-gradient(transparent, var(--nav));
+.credentials .plain {
+  width: 32px;
 }
 .inputIcon {
   position: relative;
@@ -317,11 +374,11 @@ svg.lucide {
 }
 .demo svg,
 .quick svg:first-child {
-  color: var(--teal);
+  color: var(--primary);
 }
 button[aria-pressed="true"] {
   background: var(--mint);
-  border-color: var(--teal);
+  border-color: var(--primary);
   color: var(--deep);
 }
 .shell {
@@ -331,7 +388,7 @@ button[aria-pressed="true"] {
 }
 aside {
   background: var(--nav);
-  color: var(--white);
+  color: var(--nav-text);
   height: 100dvh;
   position: sticky;
   top: 0;
@@ -350,7 +407,7 @@ aside .brand {
 }
 aside .brand svg,
 aside .brand small {
-  color: var(--accent);
+  color: var(--nav-text);
 }
 aside .brand svg path:last-child {
   stroke: var(--nav);
@@ -378,14 +435,14 @@ aside button {
 }
 aside button:hover {
   background: var(--nav-hover);
-  color: var(--white);
+  color: var(--nav-text);
 }
 aside button:focus-visible {
-  outline-color: var(--accent);
+  outline-color: var(--nav-text);
 }
 aside button[aria-current] {
   background: var(--accent);
-  color: var(--nav);
+  color: var(--forest);
   font-weight: 610;
 }
 aside footer {
@@ -444,7 +501,7 @@ aside footer button {
   justify-content: space-between;
 }
 .top {
-  background: var(--white);
+  background: var(--surface);
   border-bottom: 1px solid var(--line);
   padding: 0 32px;
   height: 64px;
@@ -471,12 +528,12 @@ kbd {
   padding: 0 8px;
   border: 1px solid var(--line);
   border-radius: 4px;
-  background: var(--white);
+  background: var(--surface);
 }
 .matches {
   position: absolute;
   top: 48px;
-  background: var(--white);
+  background: var(--surface);
   width: max(100%, 264px);
   border: 1px solid var(--line);
   border-radius: var(--radius);
@@ -523,7 +580,7 @@ kbd {
 .capacity > * {
   border: 1px solid var(--line);
   border-radius: 16px;
-  background: var(--white);
+  background: var(--surface);
   min-width: 0;
   overflow: clip;
 }
@@ -539,8 +596,8 @@ kbd {
   align-items: flex-start;
 }
 .stat:hover {
-  background: var(--white);
-  border-color: var(--teal);
+  background: var(--surface);
+  border-color: var(--primary);
 }
 .stat header {
   display: flex;
@@ -558,13 +615,7 @@ kbd {
   line-height: 1.2;
 }
 .stat svg {
-  color: var(--teal);
-}
-.stat.appointments svg {
-  color: var(--blue);
-}
-.stat.billing svg {
-  color: var(--amber);
+  color: var(--primary);
 }
 .analytics,
 .runway:has(.rail) {
@@ -603,14 +654,14 @@ kbd {
   width: 12px;
   height: 8px;
   border-radius: 2px;
-  background: var(--teal);
+  background: var(--primary);
 }
 .legend small:nth-child(2):before {
-  background: var(--blue);
+  background: var(--secondary);
 }
 .capacity .legend small:nth-child(2):before,
 .bedBar i.AVAILABLE {
-  background: var(--accent);
+  background: var(--available);
 }
 .capacity .legend small:last-child:before,
 .bedBar i {
@@ -648,7 +699,7 @@ kbd {
   border-radius: 3px;
 }
 .bedBar i.OCCUPIED {
-  background: var(--teal);
+  background: var(--primary);
 }
 .rail,
 .quick,
@@ -720,8 +771,8 @@ dialog > header {
   font-size: 12px;
 }
 .shade1 {
-  background: var(--ice);
-  color: var(--blue);
+  background: var(--secondary-muted);
+  color: var(--secondary);
 }
 .shade2 {
   background: var(--sand);
@@ -792,8 +843,8 @@ tr:last-child td {
 .BOOKED,
 .OCCUPIED,
 .DISCHARGED {
-  background: var(--ice);
-  color: var(--blue);
+  background: var(--secondary-muted);
+  color: var(--secondary);
 }
 .CHECKED_IN,
 .PARTIALLY_PAID,
@@ -853,7 +904,7 @@ dialog {
   max-height: 90dvh;
   border: none;
   padding: 0;
-  background: var(--white);
+  background: var(--surface);
   color: var(--ink);
   border-radius: 14px;
   box-shadow: 0 16px 56px var(--shadow);
@@ -871,7 +922,7 @@ dialog > header {
   position: sticky;
   inset-block-start: 0;
   z-index: 2;
-  background: var(--white);
+  background: var(--surface);
 }
 dialog article {
   padding: 24px;
@@ -927,7 +978,7 @@ output {
   bottom: 24px;
   right: 24px;
   background: var(--deep);
-  color: var(--white);
+  color: var(--surface);
   border-radius: 8px;
   padding: 12px 20px;
 }
@@ -1021,58 +1072,21 @@ output {
   .finder {
     width: 100%;
   }
-  .login {
-    padding: 16px;
-  }
-  .credentials {
-    padding: 16px 4px;
-  }
 }
 @media (max-width: 740px) {
   .chart > *,
   .capacity > * {
     padding: 16px;
   }
-  .login .access,
-  .login .access > * {
-    min-width: 0;
-  }
-  .login {
-    padding: 12px;
-  }
-  .login-split-grid {
-    padding: 16px;
-    grid-template-columns: minmax(0, 1fr) !important;
-    gap: 16px !important;
-  }
-  .login-split-image {
-    order: -1;
-    height: clamp(104px, 18vh, 144px);
-    min-height: 0;
-    border-radius: 12px;
-  }
-  .login-split-image h2 {
-    display: none;
-  }
-  .login-split-image img {
-    object-position: 50% 18%;
-  }
-  .credentials {
-    gap: 20px;
-    padding: 4px;
+  .login .credentials {
+    padding: 24px 20px;
   }
   .credentials h1 {
-    font-size: 26px;
+    font-size: 28px;
   }
-  .credentials input,
-  .credentials button.primary {
-    min-height: 44px;
-  }
-  .credentials > small {
-    font-size: 12px;
-  }
-  .demo nav {
-    gap: 8px;
+  .login > .themeToggle {
+    top: 16px;
+    right: 16px;
   }
   .demo button {
     flex-direction: column;
@@ -1143,7 +1157,7 @@ output {
   .fields footer {
     position: sticky;
     bottom: 0;
-    background: var(--white);
+    background: var(--surface);
     padding-block: 8px;
   }
   input,
@@ -1236,6 +1250,9 @@ output {
   }
 }
 @media print {
+  html[data-theme] {
+    color-scheme: light;
+  }
   .shell,
   dialog button,
   output {

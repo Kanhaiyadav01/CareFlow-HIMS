@@ -82,7 +82,7 @@ function PatientChart() {
                 margin={{ top: 8, right: 12, left: 0, bottom: 0 }}
               >
                 <defs>
-                  {["teal", "blue"].map((color) => (
+                  {["primary", "secondary"].map((color) => (
                     <linearGradient
                       id={color + "-area"}
                       key={color}
@@ -130,6 +130,8 @@ function PatientChart() {
                   contentStyle={{
                     borderRadius: 10,
                     borderColor: "var(--line)",
+                    backgroundColor: "var(--surface)",
+                    color: "var(--ink)",
                   }}
                 />
                 <Area
@@ -137,8 +139,8 @@ function PatientChart() {
                   dataKey="registered"
                   name="Registered patients"
                   strokeWidth={2.5}
-                  stroke="var(--teal)"
-                  fill="url(#teal-area)"
+                  stroke="var(--primary)"
+                  fill="url(#primary-area)"
                   isAnimationActive={false}
                 />
                 {!clinical && (
@@ -146,9 +148,10 @@ function PatientChart() {
                     type="monotone"
                     dataKey="inpatient"
                     name="Inpatients"
+                    strokeDasharray="6 4"
                     strokeWidth={2.5}
-                    stroke="var(--blue)"
-                    fill="url(#blue-area)"
+                    stroke="var(--secondary)"
+                    fill="url(#secondary-area)"
                     isAnimationActive={false}
                   />
                 )}

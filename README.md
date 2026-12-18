@@ -8,6 +8,12 @@ This is a fictional hospital administration MVP for CodeShape Software Solutions
 
 ![CareFlow dashboard](docs/screenshots/dashboard-1440.png)
 
+## Appearance
+
+CareFlow follows the device's light or dark preference until you use the sun or moon button on the sign-in page or in the workspace header. A browser cookie remembers that choice for a year, including after sign-out. The cream (`#E5E8CE`) and sage (`#789575`) palette extends Astryx Neutral. Print views use a light background.
+
+[Light sign-in](docs/screenshots/login.png) · [Dark sign-in](docs/screenshots/login-dark.png) · [Dark overview](docs/screenshots/dashboard-dark.png)
+
 ## Reviewer access
 
 Choose a demo role at sign-in to fill the form, then select **Sign in**. All three accounts use the evaluation-only password `CareDemo!48`.

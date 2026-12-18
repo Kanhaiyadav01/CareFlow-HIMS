@@ -9,7 +9,7 @@ export function Brand() {
         <path fill="currentColor" d="M14 25h13v9q0 4-4 4H13Z" />
         <path
           fill="none"
-          stroke="var(--white)"
+          stroke="var(--surface)"
           strokeWidth="2.8"
           strokeLinejoin="round"
           strokeLinecap="round"

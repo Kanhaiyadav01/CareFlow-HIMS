@@ -2,7 +2,7 @@
 
 ## Astryx
 
-CareFlow adapts the Astryx Portfolio Dashboard, Login Split and Shell Side Nav templates. Astryx is distributed under the MIT License.
+CareFlow adapts the Astryx Portfolio Dashboard, Login SSO and Shell Side Nav templates. Astryx is distributed under the MIT License.
 
 Copyright (c) Meta Platforms, Inc. and affiliates.
 
